@@ -1,6 +1,41 @@
-@IoTSensor.Api_HostAddress = http://localhost:5055
+@baseUrl = http://localhost:5000
 
-GET {{IoTSensor.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Health check
+GET {{baseUrl}}/health
 
-###
+### List all sensors
+GET {{baseUrl}}/api/sensors
+
+### Create a sensor
+POST {{baseUrl}}/api/sensors
+Content-Type: application/json
+
+{
+  "name": "Greenhouse South",
+  "type": "Environmental",
+  "location": "Zone 4 - Roof",
+  "isActive": true
+}
+
+### Add manual measurement (replace sensorId)
+@sensorId = 11111111-1111-1111-1111-111111111111
+POST {{baseUrl}}/api/sensors/{{sensorId}}/measurements
+Content-Type: application/json
+
+{
+  "temperature": 42.5,
+  "humidity": 55.2,
+  "pressure": 1012.8
+}
+
+### Get latest measurement
+GET {{baseUrl}}/api/sensors/{{sensorId}}/measurements/latest
+
+### Get paginated measurement history
+GET {{baseUrl}}/api/sensors/{{sensorId}}/measurements?page=1&pageSize=10
+
+### Get statistics (last 24 hours by default)
+GET {{baseUrl}}/api/sensors/{{sensorId}}/statistics
+
+### List alerts
+GET {{baseUrl}}/api/alerts?page=1&pageSize=20
