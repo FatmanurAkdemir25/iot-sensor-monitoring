@@ -1,0 +1,150 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: IoT Sensor Threshold Alerts
+    folder: IoT Monitoring
+    interval: 10s
+    rules:
+      - uid: iot-high-temperature-alert
+        title: High Sensor Temperature (> 40°C)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 120
+              to: 0
+            datasourceUid: iot-postgres
+            model:
+              editorMode: code
+              format: table
+              rawQuery: true
+              rawSql: >-
+                SELECT
+                  s.name AS sensor_name,
+                  MAX(m.temperature) AS max_temperature
+                FROM sensor_measurements m
+                INNER JOIN sensors s ON s.id = m.sensor_id
+                WHERE m.measured_at >= NOW() - INTERVAL '2 minutes'
+                GROUP BY s.name
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: []
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              reducer: max
+              refId: B
+              type: reduce
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 40
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: B
+              refId: C
+              type: threshold
+        noDataState: OK
+        execErrState: Alerting
+        for: 0s
+        annotations:
+          summary: "Sensor temperature exceeded 40°C critical threshold"
+          description: "One or more IoT sensors reported a temperature above 40°C within the last 2 minutes."
+        labels:
+          severity: critical
+          metric: temperature
+
+      - uid: iot-high-humidity-alert
+        title: High Sensor Humidity (> 90%)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 120
+              to: 0
+            datasourceUid: iot-postgres
+            model:
+              editorMode: code
+              format: table
+              rawQuery: true
+              rawSql: >-
+                SELECT
+                  s.name AS sensor_name,
+                  MAX(m.humidity) AS max_humidity
+                FROM sensor_measurements m
+                INNER JOIN sensors s ON s.id = m.sensor_id
+                WHERE m.measured_at >= NOW() - INTERVAL '2 minutes'
+                GROUP BY s.name
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              reducer: max
+              refId: B
+              type: reduce
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 90
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: B
+              refId: C
+              type: threshold
+        noDataState: OK
+        execErrState: Alerting
+        for: 0s
+        annotations:
+          summary: "Sensor humidity exceeded 90% critical threshold"
+          description: "One or more IoT sensors reported humidity above 90% within the last 2 minutes."
+        labels:
+          severity: critical
+          metric: humidity
