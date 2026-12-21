@@ -6,7 +6,7 @@ This file defines the architecture, coding conventions, and rules for AI assista
 A .NET 10 IoT Sensor Monitoring system consisting of:
 - **ASP.NET Core Web API (`IoTSensor.Api`)** for managing sensors, recording/querying measurements, viewing statistics, and tracking alerts.
 - **Worker Service (`IoTSensor.Worker`)** that periodically generates realistic, gradually changing measurements for active sensors.
-- **PostgreSQL** managed via **EF Core Code-First** and migrations.
+- **PostgreSQL + TimescaleDB** managed via **EF Core Code-First** and migrations (`sensor_measurements` is converted into a TimescaleDB hypertable partitioned by `measured_at`).
 - **Grafana** provisioned with a PostgreSQL datasource, real-time monitoring dashboard, and alerting rules.
 - **Docker Compose** to start PostgreSQL, API, Worker, and Grafana with `docker compose up -d`.
 
@@ -41,7 +41,7 @@ grafana/
 - **Configuration:** Never hardcode simulation intervals, realistic value bounds, or alert thresholds. Read them from `appsettings.json` using the Options pattern (`IOptions<SimulationOptions>`, `IOptions<AlertThresholdOptions>`).
 - **Secrets:** Never commit passwords, connection strings, or `.env`. Only `.env.example` belongs in Git.
 - **Logging:** Use **Serilog** across both API and Worker with structured logging and proper levels (`Information`, `Warning`, `Error`). Log API requests, sensor/measurement operations, alert triggers, Worker lifecycle/errors, and database connection issues.
-- **Database:** Use EF Core Code-First with PostgreSQL (`Npgsql.EntityFrameworkCore.PostgreSQL`). Store timestamps in UTC (`DateTime` / `DateTimeOffset` UTC). Add composite indexes where appropriate (e.g., `(SensorId, MeasuredAt)`).
+- **Database:** Use EF Core Code-First with PostgreSQL + TimescaleDB (`Npgsql.EntityFrameworkCore.PostgreSQL`). Store timestamps in UTC (`DateTime` / `DateTimeOffset` UTC). Keep `sensor_measurements` as a TimescaleDB hypertable with composite PK `(id, measured_at)` and composite index `(sensor_id, measured_at)`. Avoid outgoing foreign keys from other tables into hypertables (keep `alerts.measurement_id` indexed instead).
 - **Simulation Behavior:** Worker-generated values must evolve gradually from each sensor's latest measurement (bounded random walk / drift), not purely random jumps.
 
 ## Useful Commands

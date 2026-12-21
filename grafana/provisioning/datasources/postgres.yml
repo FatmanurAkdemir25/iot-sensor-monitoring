@@ -16,6 +16,6 @@ datasources:
       maxIdleConns: 5
       connMaxLifetime: 14400
       postgresVersion: 1700
-      timescaledb: false
+      timescaledb: true
     secureJsonData:
       password: ${POSTGRES_PASSWORD}

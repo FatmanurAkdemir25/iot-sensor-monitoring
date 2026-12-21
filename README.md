@@ -13,7 +13,8 @@ Fiziksel bir IoT cihazı olmadan sensör verilerinin (sıcaklık, nem, basınç)
 - **Eşik Alarmı (API + Grafana):** Yapılandırılabilir eşik değerlerine göre veritabanında `alerts` kaydı oluşturma ve Grafana Alerting kuralları.
 - **OpenAPI & Scalar:** Modern OpenAPI dokümantasyonu ve etkileşimli test arayüzü (`/scalar/v1`).
 - **Hata Yönetimi & Loglama:** `IExceptionHandler` ile global RFC 7807 `ProblemDetails` yanıtları; API ve Worker genelinde **Serilog** (Console + günlük dosya rotasyonu).
-- **Grafana Auto-Provisioning:** PostgreSQL veri kaynağı, hazır `IoT Sensor Monitoring` dashboard'u ve alerting kuralları Docker ile otomatik yüklenir.
+- **Zaman Serisi Veritabanı (PostgreSQL 17 + TimescaleDB):** `sensor_measurements` tablosu `EnableTimescaleDb` migration'ı ile otomatik olarak `measured_at` üzerinden **TimescaleDB Hypertable**'a dönüştürülür (`(id, measured_at)` composite primary key ve `(sensor_id, measured_at)` indeksi ile).
+- **Grafana Auto-Provisioning:** TimescaleDB destekli PostgreSQL veri kaynağı, hazır `IoT Sensor Monitoring` dashboard'u ve alerting kuralları Docker ile otomatik yüklenir.
 - **xUnit Unit Testleri:** Simülasyon drift mantığı, istatistik hesaplamaları, eşik/alarm değerlendirme ve servis kuralları için birim testleri.
 
 ---
@@ -68,7 +69,7 @@ docker compose up -d --build
 ```
 
 Bu komut şu 4 servisi sırayla ve sağlık kontrolleriyle (`healthcheck`) başlatır:
-1. **`postgres`** (PostgreSQL 17 — port `5432`)
+1. **`postgres`** (PostgreSQL 17 + TimescaleDB — port `5432`)
 2. **`api`** (.NET 10 Web API — port `5000`, başlangıçta EF Core migration'larını otomatik uygular ve örnek sensörleri ekler)
 3. **`worker`** (.NET 10 Worker Service — her 5 saniyede bir aktif sensörler için gerçekçi ölçümler üretir)
 4. **`grafana`** (Grafana 11 — port `3000`, PostgreSQL veri kaynağı, dashboard ve alert kuralları otomatik yüklenir)

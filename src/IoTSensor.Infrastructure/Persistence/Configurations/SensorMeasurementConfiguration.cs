@@ -10,7 +10,8 @@ public class SensorMeasurementConfiguration : IEntityTypeConfiguration<SensorMea
     {
         builder.ToTable("sensor_measurements");
 
-        builder.HasKey(m => m.Id);
+        // Composite PK includes partitioning column (measured_at) required by TimescaleDB hypertables
+        builder.HasKey(m => new { m.Id, m.MeasuredAt });
 
         builder.Property(m => m.Id)
             .HasColumnName("id");

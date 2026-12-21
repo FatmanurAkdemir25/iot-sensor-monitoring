@@ -78,7 +78,8 @@ namespace IoTSensor.Infrastructure.Persistence.Migrations
                     b.HasIndex("IsAcknowledged")
                         .HasDatabaseName("ix_alerts_is_acknowledged");
 
-                    b.HasIndex("MeasurementId");
+                    b.HasIndex("MeasurementId")
+                        .HasDatabaseName("ix_alerts_measurement_id");
 
                     b.HasIndex("SensorId", "TriggeredAt")
                         .HasDatabaseName("ix_alerts_sensor_id_triggered_at");
@@ -136,17 +137,16 @@ namespace IoTSensor.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("IoTSensor.Domain.Entities.SensorMeasurement", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
-
-                    b.Property<double>("Humidity")
-                        .HasColumnType("double precision")
-                        .HasColumnName("humidity");
 
                     b.Property<DateTime>("MeasuredAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("measured_at");
+
+                    b.Property<double>("Humidity")
+                        .HasColumnType("double precision")
+                        .HasColumnName("humidity");
 
                     b.Property<double>("Pressure")
                         .HasColumnType("double precision")
@@ -160,7 +160,7 @@ namespace IoTSensor.Infrastructure.Persistence.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("temperature");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id", "MeasuredAt");
 
                     b.HasIndex("MeasuredAt")
                         .HasDatabaseName("ix_sensor_measurements_measured_at");
@@ -173,19 +173,11 @@ namespace IoTSensor.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("IoTSensor.Domain.Entities.Alert", b =>
                 {
-                    b.HasOne("IoTSensor.Domain.Entities.SensorMeasurement", "Measurement")
-                        .WithMany()
-                        .HasForeignKey("MeasurementId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("IoTSensor.Domain.Entities.Sensor", "Sensor")
                         .WithMany("Alerts")
                         .HasForeignKey("SensorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Measurement");
 
                     b.Navigation("Sensor");
                 });

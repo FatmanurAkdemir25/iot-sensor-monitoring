@@ -55,10 +55,9 @@ public class AlertConfiguration : IEntityTypeConfiguration<Alert>
             .HasColumnName("is_acknowledged")
             .HasDefaultValue(false);
 
-        builder.HasOne(a => a.Measurement)
-            .WithMany()
-            .HasForeignKey(a => a.MeasurementId)
-            .OnDelete(DeleteBehavior.Cascade);
+        // TimescaleDB does not allow foreign keys referencing hypertables; keep measurement_id indexed instead.
+        builder.HasIndex(a => a.MeasurementId)
+            .HasDatabaseName("ix_alerts_measurement_id");
 
         builder.HasIndex(a => new { a.SensorId, a.TriggeredAt })
             .HasDatabaseName("ix_alerts_sensor_id_triggered_at");

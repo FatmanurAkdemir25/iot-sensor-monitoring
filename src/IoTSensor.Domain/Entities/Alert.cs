@@ -16,5 +16,4 @@ public class Alert
     public bool IsAcknowledged { get; set; }
 
     public Sensor Sensor { get; set; } = null!;
-    public SensorMeasurement Measurement { get; set; } = null!;
 }
