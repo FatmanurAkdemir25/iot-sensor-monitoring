@@ -157,14 +157,3 @@ dotnet test
 ```
 
 ---
-
-## Ekran Görüntüleri
-
-Docker Compose ile sistemi ayağa kaldırdıktan sonra aşağıdaki ekran görüntülerini `docs/screenshots/` altına ekleyip burada gösterebilirsin:
-
-- **Scalar OpenAPI Arayüzü:** `http://localhost:5000/scalar/v1`
-  <!-- ![Scalar API UI](docs/screenshots/scalar-ui.png) -->
-- **Grafana IoT Sensor Monitoring Dashboard:** `http://localhost:3000`
-  <!-- ![Grafana Dashboard](docs/screenshots/grafana-dashboard.png) -->
-- **Grafana Alerting Kuralları:** `http://localhost:3000/alerting/list`
-  <!-- ![Grafana Alerting](docs/screenshots/grafana-alerts.png) -->
